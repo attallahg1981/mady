@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>تسجيل رابط جديد</title>
+  <style>
+  body {
+    font-family: Arial, sans-serif;
+    text-align: right;
+    padding: 20px;
+    background: #f4f4f4;
+  }
+  .container {
+    max-width: 500px;
+    margin: auto;
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+  }
+  input, button {
+    padding: 10px;
+    margin: 10px 0;
+    width: 100%;
+    font-size: 16px;
+  }
+  button {
+    background: #28a745;
+    color: white;
+    border: none;
+    cursor: pointer;
+  }
+  button:hover {
+    background: #218838;
+  }
+</style>
+</head>
+<body>
+
+  <div class="container">
+    <h2>تسجيل رابطك في نظام التبادل</h2>
+    <p>أدخل رابط موقعك وكود التحقق ليتم تضمينك تلقائيًا في النظام</p>
+
+    <input type="text" id="urlInput" placeholder="أدخل الرابط: https://yoursite.com" required>
+    <input type="text" id="codeInput" placeholder="أدخل كود التحقق" required>
+    <button onclick="addLink()">تسجيل الرابط</button>
+
+    <p id="result" style="margin-top: 15px; font-size: 14px;"></p>
+  </div>
+
+  <script>
+    async function addLink() {
+      const url = document.getElementById("urlInput").value.trim();
+      const code = document.getElementById("codeInput").value.trim();
+      const result = document.getElementById("result");
+
+      if (!url || !code) {
+        result.style.color = "red";
+        result.textContent = "الرجاء تعبئة جميع الحقول";
+        return;
+      }
+
+      // البيانات بصيغة JSON كما يتوقعها SheetDB
+      const data = {
+        data: {
+          url: url,
+          verification_code: code
+        }
+      };
+
+      try {
+        const response = await fetch('https://sheetdb.io/api/v1/y017jyr2kw8jm', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(data)
+        });
+
+        if (response.ok) {
+          result.style.color = "green";
+          result.textContent = "تم تسجيل الرابط بنجاح!";
+          document.getElementById("urlInput").value = "";
+          document.getElementById("codeInput").value = "";
+        } else {
+          const error = await response.json();
+          result.style.color = "red";
+          result.textContent = "خطأ: " + (error.message || "تحقق من البيانات");
+        }
+      } catch (err) {
+        result.style.color = "red";
+        result.textContent = "فشل الاتصال: " + err.message;
+      }
+    }
+  </script>
+
+</body>
+</html>

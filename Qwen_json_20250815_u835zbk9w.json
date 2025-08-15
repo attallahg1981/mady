@@ -1,0 +1,10 @@
+[
+  {
+    "url": "https://example1.com",
+    "verification_code": "ABC123"
+  },
+  {
+    "url": "https://example2.com",
+    "verification_code": "XYZ789"
+  }
+]
